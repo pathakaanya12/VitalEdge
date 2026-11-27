@@ -1,6 +1,5 @@
 ﻿<p align="center">
-  <img src="docs/icon.svg" alt="VitalEdge mark" width="56" height="56" align="absmiddle" />
-  &nbsp;&nbsp;<strong style="font-size: 2.4em; vertical-align: middle;">VitalEdge</strong>
+  <img src="docs/logo.png" alt="VitalEdge" width="520" />
 </p>
 
 <p align="center">

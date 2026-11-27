@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend" />
   <img src="https://img.shields.io/badge/ML-InsightFace%20·%20MediaPipe%20·%20OpenCV-E65100?style=flat-square" alt="ML" />
   <img src="https://img.shields.io/badge/runtime-ONNX%20%2B%20SQLite-455A64?style=flat-square" alt="Runtime" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
 </p>
 
 ---
@@ -108,12 +109,77 @@ Password: vitaledge
 
 ## Architecture
 
+VitalEdge is a **local-first**, two-process stack: a Vite React client talks to a FastAPI service over JWT-protected REST. All inference and storage stay on the host machine — no cloud face APIs required.
+
+### High-level system
+
 ```mermaid
-flowchart LR
-  User([User]) --> FE[Vite React<br/>:5173]
-  FE -->|JWT + REST /api| BE[FastAPI<br/>:8000]
-  BE --> DB[(SQLite)]
-  BE --> ML[InsightFace / MediaPipe / OpenCV<br/>ONNX Runtime]
+flowchart TB
+  subgraph Client["Client · localhost:5173"]
+    Landing[Landing page<br/>condensation wipe hero]
+    Studio[Studio shell<br/>JWT-gated tools]
+    Landing -->|Open Studio / login| Studio
+  end
+
+  subgraph API["API · localhost:8000"]
+    Auth[Auth routes<br/>login / register / me]
+    Routes[Protected routes<br/>analyze · history · recognition · progression]
+    Auth --> JWT[JWT access token]
+    JWT --> Routes
+  end
+
+  subgraph Core["ML + data on device"]
+    MP[MediaPipe FaceMesh<br/>468 landmarks]
+    CV[OpenCV biomarkers<br/>wrinkles · texture · symmetry]
+    IF[InsightFace buffalo_l<br/>genderage + ArcFace 512D]
+    ONNX[ONNX Runtime]
+    DB[(SQLite<br/>users · analyses · enrolled_faces)]
+    FS[Local uploads<br/>data/uploads]
+  end
+
+  User([User]) --> Landing
+  Studio -->|HTTPS-local REST<br/>Authorization Bearer JWT| Auth
+  Studio --> Routes
+  Routes --> MP
+  Routes --> CV
+  Routes --> IF
+  IF --> ONNX
+  Routes --> DB
+  Routes --> FS
+```
+
+### Layer responsibilities
+
+| Layer | Role |
+|---|---|
+| **Frontend (`frontend/`)** | Marketing landing + studio UI (bio-age diagnostic, ArcFace enroll/verify, session archive, optional progression). Stores JWT in the browser and calls `/api/*`. |
+| **API (`backend/main.py`)** | FastAPI app: CORS for Vite, auth dependency on sensitive routes, multipart image upload handling. |
+| **Auth** | Local users in SQLite; password hashing; JWT issued on login. Seeded default: `admin` / `vitaledge`. |
+| **ML core (`backend/core/`)** | Face detect → landmarks → biomarkers → bio-age → acceleration; ArcFace enroll/verify; optional OpenCV (or local SD / OpenVINO) progression. |
+| **Persistence** | SQLite for users, analysis sessions, enrolled embeddings; portrait bytes / progression frames under `data/uploads/`. |
+
+### Request path (studio)
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant FE as Vite React
+  participant API as FastAPI
+  participant ML as ML core
+  participant DB as SQLite
+
+  U->>FE: Open Studio
+  FE->>API: POST /api/auth/login
+  API->>DB: verify user
+  API-->>FE: JWT
+  U->>FE: upload portrait + chrono age
+  FE->>API: POST /api/analyze (Bearer JWT)
+  API->>ML: detect → landmarks → biomarkers → bio-age
+  ML-->>API: report + acceleration
+  API->>DB: store analysis session
+  API->>API: write upload files
+  API-->>FE: JSON report
+  FE-->>U: diagnostic UI
 ```
 
 ### Biological age pipeline
@@ -121,37 +187,57 @@ flowchart LR
 ```mermaid
 flowchart TD
   A[Portrait + chronological age] --> B[MediaPipe FaceMesh · 468]
-  B --> C[OpenCV biomarkers]
-  C --> D[InsightFace buffalo_l]
-  D --> E[Acceleration = bio − chrono]
-  E --> F{Status}
-  F -->|greater than +5| G[Accelerated]
-  F -->|−5 … +5| H[Normal]
-  F -->|less than −5| I[Decelerated]
-  G --> J[Report + tips + history]
+  B --> C[OpenCV biomarkers<br/>wrinkles · texture · symmetry · proportions]
+  C --> D[InsightFace buffalo_l genderage]
+  D --> E[Acceleration = bio age − chrono age]
+  E --> F{Status thresholds}
+  F -->|greater than +5 yrs| G[Accelerated]
+  F -->|−5 … +5 yrs| H[Normal]
+  F -->|less than −5 yrs| I[Decelerated]
+  G --> J[Studio report + tips]
   H --> J
   I --> J
+  J --> K[(SQLite analyses + uploads)]
 ```
 
 ### Age-invariant recognition
 
 ```mermaid
 flowchart TD
-  subgraph Enroll
-    E1[Historical photo + name] --> E2[Detect]
-    E2 --> E3[ArcFace 512D]
-    E3 --> E4[(SQLite)]
+  subgraph Enroll["Enroll profile"]
+    E1[Portrait + name + age] --> E2[Face detect]
+    E2 --> E3[ArcFace 512D embedding]
+    E3 --> E4[(SQLite enrolled_faces)]
   end
-  subgraph Verify
-    V1[Probe photo] --> V2[Detect]
-    V2 --> V3[ArcFace 512D]
-    V3 --> V4[Cosine vs enrolled]
-    V4 --> V5{Match?}
-    V5 -->|Yes| V6[Identity + confidence]
+
+  subgraph Verify["Verify identity"]
+    V1[Query portrait] --> V2[Face detect]
+    V2 --> V3[ArcFace 512D embedding]
+    V3 --> V4[Cosine similarity vs directory]
+    V4 --> V5{Above threshold?<br/>default 0.50}
+    V5 -->|Yes| V6[Match + confidence + identity card]
     V5 -->|No| V7[No match]
   end
+
   E4 -.-> V4
 ```
+
+### Optional age progression
+
+```mermaid
+flowchart LR
+  S[Calibrated bio-age session] --> P[Progression engine]
+  P --> OCV[Default: OpenCV morph<br/>+5 / +10 / +20 / +30]
+  P --> OPT[Optional: local SD / OpenVINO]
+  OCV --> OUT[Preview frames in studio]
+  OPT --> OUT
+```
+
+### Trust boundary
+
+- Portraits, embeddings, and SQLite stay on the machine that runs the backend.
+- Studio tools require a valid JWT; public landing does not call protected ML routes.
+- `.env`, `.venv/`, `models/`, `data/`, and `node_modules/` are gitignored and never required in the remote repo.
 
 ---
 
@@ -238,3 +324,9 @@ Base path: `/api`
 | `GET` | `/recognition/enrolled` | ✓ | List enrolled faces |
 
 Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 Aanya Pathak

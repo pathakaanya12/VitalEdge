@@ -1,36 +1,35 @@
-<h1 align="center">VitalEdge</h1>
+﻿<h1 align="center">VitalEdge</h1>
 
 <p align="center">
   <strong>Local face analytics &amp; age-invariant identity verification</strong><br />
-  Biological age · dermal biomarkers · ArcFace matching · private FastAPI stack
+  Biological age, dermal biomarkers, ArcFace matching, private FastAPI stack
 </p>
 
 <p align="center">
   <a href="https://github.com/pathakaanya12/VitalEdge"><img src="https://img.shields.io/badge/repo-VitalEdge-111111?style=flat-square" alt="Repo" /></a>
   <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/frontend-Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Frontend" /></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend" /></a>
-  <a href="https://insightface.ai/"><img src="https://img.shields.io/badge/ML-InsightFace%20·%20MediaPipe%20·%20OpenCV-E65100?style=flat-square" alt="ML" /></a>
+  <a href="https://insightface.ai/"><img src="https://img.shields.io/badge/ML-InsightFace%20%2B%20MediaPipe%20%2B%20OpenCV-E65100?style=flat-square" alt="ML" /></a>
   <a href="https://onnxruntime.ai/"><img src="https://img.shields.io/badge/runtime-ONNX%20%2B%20SQLite-455A64?style=flat-square" alt="Runtime" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> ·
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#studio-modules">Studio</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#nvidia-gpu--stable-diffusion">GPU / SD</a> ·
-  <a href="#api">API</a> ·
-  <a href="#configuration">Config</a> ·
+  <a href="#overview">Overview</a>,
+  <a href="#screenshots">Screenshots</a>,
+  <a href="#quick-start">Quick start</a>,
+  <a href="#studio-modules">Studio</a>,
+  <a href="#architecture">Architecture</a>,
+  <a href="#nvidia-gpu--stable-diffusion">GPU / SD</a>,
+  <a href="#api">API</a>,
+  <a href="#configuration">Config</a>,
   <a href="#license">License</a>
 </p>
 
----
 
 ## Overview
 
-VitalEdge is a **local-first** clinical face studio. Upload a frontal portrait, get calibrated biological age and biomarker scores, then enroll and verify the same person across age gaps — without sending faces to a cloud SaaS.
+VitalEdge is a **local-first** clinical face studio. Upload a frontal portrait, get calibrated biological age and biomarker scores, then enroll and verify the same person across age gaps, without sending faces to a cloud SaaS.
 
 It is designed for demos, research prototypes, and on-device experimentation: Vite React UI + FastAPI + ONNX Runtime + SQLite, all running on `localhost`.
 
@@ -49,7 +48,6 @@ It is designed for demos, research prototypes, and on-device experimentation: Vi
 - No third-party face SaaS account required for the core pipeline.
 - Works offline after models are downloaded once (`download_model.py`).
 
----
 
 ## Screenshots
 
@@ -88,7 +86,6 @@ It is designed for demos, research prototypes, and on-device experimentation: Vi
   </tr>
 </table>
 
----
 
 ## Quick start
 
@@ -136,7 +133,6 @@ run_all.bat
 3. Run **Bio-Age Diagnostic**, or enroll / verify under **Face Recognition**  
 4. Review past runs in **Session Archive**
 
----
 
 ## Studio modules
 
@@ -147,39 +143,38 @@ run_all.bat
 | **Enroll Profile** | Register name + age + portrait as a permanent 512D embedding in SQLite. |
 | **Enrolled Directory** | Browse enrolled identities stored on-device. |
 | **Session Archive** | List past bio-age analyses with timestamps and acceleration labels. |
-| **Age Progression** | After a calibrated session, preview aging at +5 / +10 / +20 / +30 years. OpenCV is the offline default; pick **Local Stable Diffusion** for photoreal GPU synthesis (~6–12s on NVIDIA RTX). |
+| **Age Progression** | After a calibrated session, preview aging at +5 / +10 / +20 / +30 years. OpenCV is the offline default; pick **Local Stable Diffusion** for photoreal GPU synthesis (~6-12s on NVIDIA RTX). |
 
-Landing also includes an interactive **condensation wipe** hero — drag to clear fog over the brand visual.
+Landing also includes an interactive **condensation wipe** hero. Drag to clear fog over the brand visual.
 
----
 
 ## Architecture
 
-VitalEdge is a **local-first**, two-process stack: a Vite React client talks to a FastAPI service over JWT-protected REST. All inference and storage stay on the host machine — no cloud face APIs required for the core path.
+VitalEdge is a **local-first**, two-process stack: a Vite React client talks to a FastAPI service over JWT-protected REST. All inference and storage stay on the host machine. No cloud face APIs are required for the core path.
 
 ### High-level system
 
 ```mermaid
 flowchart TB
-  subgraph Client["Client · localhost:5173"]
+  subgraph Client["Client on localhost:5173"]
     Landing[Landing page<br/>condensation wipe hero]
     Studio[Studio shell<br/>JWT-gated tools]
     Landing -->|Open Studio / login| Studio
   end
 
-  subgraph API["API · localhost:8000"]
+  subgraph API["API on localhost:8000"]
     Auth[Auth routes<br/>login / register / me]
-    Routes[Protected routes<br/>analyze · history · recognition · progression]
+    Routes[Protected routes<br/>analyze, history, recognition, progression]
     Auth --> JWT[JWT access token]
     JWT --> Routes
   end
 
   subgraph Core["ML + data on device"]
     MP[MediaPipe FaceMesh<br/>468 landmarks]
-    CV[OpenCV biomarkers<br/>wrinkles · texture · symmetry]
+    CV[OpenCV biomarkers<br/>wrinkles, texture, symmetry]
     IF[InsightFace buffalo_l<br/>genderage + ArcFace 512D]
     ONNX[ONNX Runtime]
-    DB[(SQLite<br/>users · analyses · enrolled_faces)]
+    DB[(SQLite<br/>users, analyses, enrolled_faces)]
     FS[Local uploads<br/>data/uploads]
   end
 
@@ -232,14 +227,14 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  A[Portrait + chronological age] --> B[MediaPipe FaceMesh · 468]
-  B --> C[OpenCV biomarkers<br/>wrinkles · texture · symmetry · proportions]
+  A[Portrait + chronological age] --> B[MediaPipe FaceMesh 468]
+  B --> C[OpenCV biomarkers<br/>wrinkles, texture, symmetry, proportions]
   C --> D[InsightFace buffalo_l genderage]
-  D --> E[Acceleration = bio age − chrono age]
+  D --> E[Acceleration = bio age - chrono age]
   E --> F{Status thresholds}
   F -->|greater than +5 yrs| G[Accelerated]
-  F -->|−5 … +5 yrs| H[Normal]
-  F -->|less than −5 yrs| I[Decelerated]
+  F -->|between -5 and +5 yrs| H[Normal]
+  F -->|less than -5 yrs| I[Decelerated]
   G --> J[Studio report + tips]
   H --> J
   I --> J
@@ -289,7 +284,6 @@ flowchart LR
 - Studio tools require a valid JWT; the public landing does not call protected ML routes.
 - `.env`, `.venv/`, `models/`, `data/`, and `node_modules/` are gitignored.
 
----
 
 ## Project layout
 
@@ -303,7 +297,7 @@ VitalEdge/
 │   └── main.py              # App entry
 ├── frontend/
 │   ├── src/landing/         # Marketing pages + condensation glass
-│   ├── src/components/      # Studio views (analyze, recognition, history, …)
+│   ├── src/components/      # Studio views (analyze, recognition, history, etc.)
 │   ├── src/api/             # Auth + REST client
 │   └── public/samples/      # Optional demo assets
 ├── docs/screenshots/        # README gallery
@@ -321,7 +315,6 @@ VitalEdge/
 └── LICENSE                  # MIT
 ```
 
----
 
 ## Run (manual)
 
@@ -340,7 +333,6 @@ npm run dev
 
 Use `setup_dev.bat` instead of `setup_cpu.bat` if you want the GPU/dev Python stack.
 
----
 
 ## Stack
 
@@ -350,7 +342,7 @@ Use `setup_dev.bat` instead of `setup_cpu.bat` if you want the GPU/dev Python st
 | Biomarkers | [OpenCV](https://opencv.org/) (wrinkles, texture, symmetry, proportions) |
 | Biological age | [InsightFace](https://insightface.ai/) `buffalo_l` genderage |
 | Recognition | ArcFace 512D + cosine similarity |
-| Progression | OpenCV morph · optional local Stable Diffusion · OpenVINO SD |
+| Progression | OpenCV morph, optional local Stable Diffusion, OpenVINO SD |
 | API | [FastAPI](https://fastapi.tiangolo.com/) + [ONNX Runtime](https://onnxruntime.ai/) |
 | UI | [Vite](https://vitejs.dev/) + React |
 | Data | SQLite (SQLAlchemy) |
@@ -364,14 +356,14 @@ Core bio-age + ArcFace already run well on **CPU via ONNX Runtime**. Age-progres
 | Engine | Hardware | Notes |
 |---|---|---|
 | **OpenCV morph** | Any CPU | Always available; fast, offline, landmark-guided. Default. |
-| **Local Stable Diffusion** (`local_sd`) | **NVIDIA GPU + CUDA** | Photoreal img2img aging. Needs PyTorch CUDA + `diffusers`. Tuned for cards like **RTX 4060 8GB** and up; expect roughly **6–12 seconds** for a 4-stage (+5/+10/+20/+30) run on RTX. |
+| **Local Stable Diffusion** (`local_sd`) | **NVIDIA GPU + CUDA** | Photoreal img2img aging. Needs PyTorch CUDA + `diffusers`. Tuned for cards like **RTX 4060 8GB** and up; expect roughly **6-12 seconds** for a 4-stage (+5/+10/+20/+30) run on RTX. |
 | **OpenVINO SD** | CPU | Offline diffusion without a discrete GPU; slower than CUDA SD. |
 | **Cloud helpers** | Network | Optional HF / other APIs if keys are set in `.env`. |
 
 **Recommended GPU path**
 
 1. Install drivers + a CUDA-capable [PyTorch](https://pytorch.org/) build (see `setup_dev.bat` / `requirements-dev.txt`).
-2. Ensure `torch.cuda.is_available()` is true (backend logs `NVIDIA GPU Detected: …` on startup).
+2. Ensure `torch.cuda.is_available()` is true (backend logs NVIDIA GPU Detected on startup).
 3. In Studio → **Age Progression**, choose **Local Stable Diffusion**.
 4. If CUDA / SD deps are missing, VitalEdge **falls back to OpenCV** automatically.
 
@@ -382,10 +374,9 @@ Core bio-age + ArcFace already run well on **CPU via ONNX Runtime**. Age-progres
 | Score | Status |
 |---|---|
 | `> +5` years | Accelerated |
-| `−5` … `+5` | Normal |
-| `< −5` years | Decelerated |
+| `-5` to `+5` | Normal |
+| `< -5` years | Decelerated |
 
----
 
 ## API
 
@@ -394,9 +385,9 @@ Interactive docs (when backend is running): [http://127.0.0.1:8000/docs](http://
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/health` | — | Health + model status |
-| `POST` | `/auth/login` | — | JWT login |
-| `POST` | `/auth/register` | — | Create user (first user can become admin) |
+| `GET` | `/health` | No | Health + model status |
+| `POST` | `/auth/login` | No | JWT login |
+| `POST` | `/auth/register` | No | Create user (first user can become admin) |
 | `GET` | `/auth/me` | ✓ | Current user |
 | `POST` | `/analyze` | ✓ | Bio-age analysis (multipart image + chronological age) |
 | `GET` | `/history` | ✓ | Past analyses |
@@ -407,7 +398,6 @@ Interactive docs (when backend is running): [http://127.0.0.1:8000/docs](http://
 | `POST` | `/recognition/verify` | ✓ | Verify identity |
 | `GET` | `/recognition/enrolled` | ✓ | List enrolled faces |
 
----
 
 ## Configuration
 
@@ -420,11 +410,10 @@ Copy `.env.example` → `.env` at the repo root.
 | `UPLOAD_DIR` | Portrait / progression storage (default `data/uploads`) |
 | `MAX_IMAGE_SIZE_MB` | Upload size cap |
 | `AEGIS_JWT_SECRET` | Override JWT signing secret for local auth |
-| `HF_API_TOKEN` / `BFL_API_KEY` / … | Optional cloud helpers for experimental progression paths |
+| `HF_API_TOKEN` / `BFL_API_KEY` etc. | Optional cloud helpers for experimental progression paths |
 
 Core bio-age + ArcFace work **without** those optional API keys.
 
----
 
 ## Troubleshooting
 
@@ -437,7 +426,6 @@ Core bio-age + ArcFace work **without** those optional API keys.
 | Local SD unavailable / falls back to OpenCV | Need NVIDIA GPU + CUDA PyTorch + `diffusers`; use `setup_dev.bat` / CUDA torch wheel. |
 | Frontend deps | `cd frontend && npm install` (or `pnpm` if you use the lockfile workflow). |
 
----
 
 ## Privacy notes
 
@@ -445,7 +433,6 @@ Core bio-age + ArcFace work **without** those optional API keys.
 - Do not commit `.env`, databases, or upload folders.
 - Change JWT secret and local passwords before any shared/networked deployment.
 
----
 
 ## License
 

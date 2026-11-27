@@ -1,5 +1,5 @@
 ﻿<p align="center">
-  <img src="docs/logo.png" alt="VitalEdge" width="520" />
+  <img src="docs/logo.png" alt="VitalEdge" width="480" />
 </p>
 
 <p align="center">

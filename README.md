@@ -446,4 +446,14 @@ Core bio-age + ArcFace work **without** those optional API keys.
 
 This project is licensed under the [MIT License](LICENSE).
 
-Copyright (c) 2026 Aanya Pathak. See [LICENSE](LICENSE) for the full text.
+```
+MIT License
+
+Copyright (c) 2026 Aanya Pathak
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction...
+
+Full terms: see the LICENSE file in this repository.
+```

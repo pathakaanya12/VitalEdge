@@ -1,4 +1,8 @@
-﻿<h1 align="center">VitalEdge</h1>
+﻿<p align="center">
+  <img src="docs/icon.svg" alt="VitalEdge icon" width="96" height="96" />
+</p>
+
+<h1 align="center">VitalEdge</h1>
 
 <p align="center">
   <strong>Local face analytics &amp; age-invariant identity verification</strong><br />
@@ -308,7 +312,9 @@ VitalEdge/
 │   ├── src/components/      # Studio views (analyze, recognition, history, etc.)
 │   ├── src/api/             # Auth + REST client
 │   └── public/samples/      # Optional demo assets
-├── docs/screenshots/        # README gallery
+├── docs/
+│   ├── icon.svg             # Repo / brand mark
+│   └── screenshots/         # README gallery
 ├── models/                  # Optional local weights (gitignored)
 ├── data/                    # SQLite DB + uploads (gitignored)
 ├── .env.example

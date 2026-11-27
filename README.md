@@ -314,6 +314,7 @@ VitalEdge/
 ├── docs/
 │   ├── icon.svg             # Brand mark
 │   ├── logo.svg             # Clean SVG wordmark
+│   ├── social-preview.png   # GitHub repo social preview (1280x640)
 │   └── screenshots/         # README gallery
 ├── models/                  # Optional local weights (gitignored)
 ├── data/                    # SQLite DB + uploads (gitignored)

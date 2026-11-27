@@ -7,11 +7,22 @@
 
 <p align="center">
   <a href="https://github.com/pathakaanya12/VitalEdge"><img src="https://img.shields.io/badge/repo-VitalEdge-111111?style=flat-square" alt="Repo" /></a>
-  <img src="https://img.shields.io/badge/frontend-Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Frontend" />
-  <img src="https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend" />
-  <img src="https://img.shields.io/badge/ML-InsightFace%20·%20MediaPipe%20·%20OpenCV-E65100?style=flat-square" alt="ML" />
-  <img src="https://img.shields.io/badge/runtime-ONNX%20%2B%20SQLite-455A64?style=flat-square" alt="Runtime" />
+  <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/frontend-Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Frontend" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend" /></a>
+  <a href="https://insightface.ai/"><img src="https://img.shields.io/badge/ML-InsightFace%20·%20MediaPipe%20·%20OpenCV-E65100?style=flat-square" alt="ML" /></a>
+  <a href="https://onnxruntime.ai/"><img src="https://img.shields.io/badge/runtime-ONNX%20%2B%20SQLite-455A64?style=flat-square" alt="Runtime" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#studio-modules">Studio</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#api">API</a> ·
+  <a href="#configuration">Config</a> ·
+  <a href="#license">License</a>
 </p>
 
 ---
@@ -19,6 +30,8 @@
 ## Overview
 
 VitalEdge is a **local-first** clinical face studio. Upload a frontal portrait, get calibrated biological age and biomarker scores, then enroll and verify the same person across age gaps — without sending faces to a cloud SaaS.
+
+It is designed for demos, research prototypes, and on-device experimentation: Vite React UI + FastAPI + ONNX Runtime + SQLite, all running on `localhost`.
 
 | Capability | What you get |
 |---|---|
@@ -28,6 +41,12 @@ VitalEdge is a **local-first** clinical face studio. Upload a frontal portrait, 
 | **Session archive** | SQLite history of analyses and enrollments |
 | **Optional progression** | Offline OpenCV morph (+ optional local SD / OpenVINO) |
 | **Auth** | Local JWT gate for studio tools |
+
+### Why local-first
+
+- Portraits and embeddings never leave your machine by default.
+- No third-party face SaaS account required for the core pipeline.
+- Works offline after models are downloaded once (`download_model.py`).
 
 ---
 
@@ -72,37 +91,70 @@ VitalEdge is a **local-first** clinical face studio. Upload a frontal portrait, 
 
 ## Quick start
 
-**Requirements:** [Python 3.11](https://www.python.org/downloads/) · [Node.js](https://nodejs.org/) · Windows (batch scripts included)
+**Requirements**
+
+| Tool | Notes |
+|---|---|
+| [Python 3.11](https://www.python.org/downloads/) | Backend + ML |
+| [Node.js](https://nodejs.org/) (LTS) | Frontend Vite app |
+| Windows | `*.bat` helpers included (Linux/macOS: same Python/Node commands) |
+
+### One-shot setup (Windows)
 
 ```bat
-:: 1) Python env + deps
+:: 1) Python env + CPU deps
 setup_cpu.bat
 
-:: 2) Prefetch InsightFace buffalo_l
+:: 2) Prefetch InsightFace buffalo_l (~ into ~/.insightface/models/)
 .venv\Scripts\python download_model.py
 
 :: 3) Frontend deps
-cd frontend && npm install && cd ..
+cd frontend
+npm install
+cd ..
 
-:: 4) Optional config
+:: 4) Optional local config
 copy .env.example .env
 
-:: 5) Run both services
+:: 5) Start API + UI
 run_all.bat
 ```
 
 | Service | URL |
 |---|---|
 | App | http://localhost:5173 |
-| API docs | http://127.0.0.1:8000/docs |
+| Interactive API docs | http://127.0.0.1:8000/docs |
+| Health | http://127.0.0.1:8000/api/health |
 
-> Prefer two terminals? Start the API with uvicorn and the UI with `npm run dev` — see [Run (manual)](#run-manual).
+> Prefer two terminals? See [Run (manual)](#run-manual).
+
+### First studio session
+
+1. Open http://localhost:5173  
+2. Click **Open Studio** and sign in with a local account  
+3. Run **Bio-Age Diagnostic**, or enroll / verify under **Face Recognition**  
+4. Review past runs in **Session Archive**
+
+---
+
+## Studio modules
+
+| Module | What it does |
+|---|---|
+| **Bio-Age Diagnostic** | Drop a frontal portrait, set chronological age, run MediaPipe + InsightFace + biomarker matrix. Output: bio age, acceleration status, tips. |
+| **ArcFace Verify** | Upload a probe photo and match against the local enrolled directory with a cosine threshold (default `0.50`). |
+| **Enroll Profile** | Register name + age + portrait as a permanent 512D embedding in SQLite. |
+| **Enrolled Directory** | Browse enrolled identities stored on-device. |
+| **Session Archive** | List past bio-age analyses with timestamps and acceleration labels. |
+| **Age Progression** | After a calibrated session, preview landmark-guided aging at +5 / +10 / +20 / +30 years (OpenCV default). |
+
+Landing also includes an interactive **condensation wipe** hero — drag to clear fog over the brand visual.
 
 ---
 
 ## Architecture
 
-VitalEdge is a **local-first**, two-process stack: a Vite React client talks to a FastAPI service over JWT-protected REST. All inference and storage stay on the host machine — no cloud face APIs required.
+VitalEdge is a **local-first**, two-process stack: a Vite React client talks to a FastAPI service over JWT-protected REST. All inference and storage stay on the host machine — no cloud face APIs required for the core path.
 
 ### High-level system
 
@@ -131,7 +183,7 @@ flowchart TB
   end
 
   User([User]) --> Landing
-  Studio -->|HTTPS-local REST<br/>Authorization Bearer JWT| Auth
+  Studio -->|REST /api<br/>Authorization Bearer JWT| Auth
   Studio --> Routes
   Routes --> MP
   Routes --> CV
@@ -145,11 +197,11 @@ flowchart TB
 
 | Layer | Role |
 |---|---|
-| **Frontend (`frontend/`)** | Marketing landing + studio UI (bio-age diagnostic, ArcFace enroll/verify, session archive, optional progression). Stores JWT in the browser and calls `/api/*`. |
-| **API (`backend/main.py`)** | FastAPI app: CORS for Vite, auth dependency on sensitive routes, multipart image upload handling. |
-| **Auth** | Local users in SQLite; password hashing; JWT issued on login. |
-| **ML core (`backend/core/`)** | Face detect → landmarks → biomarkers → bio-age → acceleration; ArcFace enroll/verify; optional OpenCV (or local SD / OpenVINO) progression. |
-| **Persistence** | SQLite for users, analysis sessions, enrolled embeddings; portrait bytes / progression frames under `data/uploads/`. |
+| **Frontend (`frontend/`)** | Marketing landing + studio UI. Stores JWT in the browser and calls `/api/*`. |
+| **API (`backend/main.py`)** | FastAPI: CORS for Vite, auth dependency on sensitive routes, multipart uploads. |
+| **Auth** | Local users in SQLite; hashed passwords; JWT on login. |
+| **ML core (`backend/core/`)** | Detect → landmarks → biomarkers → bio-age → acceleration; ArcFace enroll/verify; optional progression engines. |
+| **Persistence** | SQLite for users, analyses, embeddings; files under `data/uploads/`. |
 
 ### Request path (studio)
 
@@ -229,8 +281,8 @@ flowchart LR
 ### Trust boundary
 
 - Portraits, embeddings, and SQLite stay on the machine that runs the backend.
-- Studio tools require a valid JWT; public landing does not call protected ML routes.
-- `.env`, `.venv/`, `models/`, `data/`, and `node_modules/` are gitignored and never required in the remote repo.
+- Studio tools require a valid JWT; the public landing does not call protected ML routes.
+- `.env`, `.venv/`, `models/`, `data/`, and `node_modules/` are gitignored.
 
 ---
 
@@ -238,20 +290,30 @@ flowchart LR
 
 ```
 VitalEdge/
-├── backend/              # FastAPI · ML core · JWT · SQLite
-├── frontend/             # Vite React landing + studio
-├── docs/screenshots/     # README screenshots
-├── models/               # Optional weights (gitignored)
-├── data/                 # DB + uploads (gitignored)
+├── backend/
+│   ├── api/                 # FastAPI routes, auth, schemas
+│   ├── core/                # Face detect, biomarkers, age, ArcFace, progression
+│   ├── database/            # SQLAlchemy models + DB helpers
+│   ├── utils/               # Config, image helpers
+│   └── main.py              # App entry
+├── frontend/
+│   ├── src/landing/         # Marketing pages + condensation glass
+│   ├── src/components/      # Studio views (analyze, recognition, history, …)
+│   ├── src/api/             # Auth + REST client
+│   └── public/samples/      # Optional demo assets
+├── docs/screenshots/        # README gallery
+├── models/                  # Optional local weights (gitignored)
+├── data/                    # SQLite DB + uploads (gitignored)
 ├── .env.example
 ├── requirements-cpu.txt
 ├── requirements-dev.txt
 ├── download_model.py
-├── setup_cpu.bat         # Recommended CPU setup
-├── setup_dev.bat         # Heavier GPU / dev stack
+├── setup_cpu.bat            # Recommended CPU setup
+├── setup_dev.bat            # Heavier GPU / dev stack
 ├── run_backend.bat
 ├── run_frontend.bat
-└── run_all.bat
+├── run_all.bat
+└── LICENSE                  # MIT
 ```
 
 ---
@@ -279,13 +341,13 @@ Use `setup_dev.bat` instead of `setup_cpu.bat` if you want the GPU/dev Python st
 
 | Layer | Tech |
 |---|---|
-| Face detection | MediaPipe FaceMesh (468 landmarks) |
-| Biomarkers | OpenCV (wrinkles, texture, symmetry, proportions) |
-| Biological age | InsightFace `buffalo_l` genderage |
+| Face detection | [MediaPipe](https://developers.google.com/mediapipe) FaceMesh (468 landmarks) |
+| Biomarkers | [OpenCV](https://opencv.org/) (wrinkles, texture, symmetry, proportions) |
+| Biological age | [InsightFace](https://insightface.ai/) `buffalo_l` genderage |
 | Recognition | ArcFace 512D + cosine similarity |
 | Progression | OpenCV morph (+ optional local SD / OpenVINO) |
-| API | FastAPI + ONNX Runtime |
-| UI | Vite + React |
+| API | [FastAPI](https://fastapi.tiangolo.com/) + [ONNX Runtime](https://onnxruntime.ai/) |
+| UI | [Vite](https://vitejs.dev/) + React |
 | Data | SQLite (SQLAlchemy) |
 | Auth | Local JWT |
 
@@ -301,25 +363,65 @@ Use `setup_dev.bat` instead of `setup_cpu.bat` if you want the GPU/dev Python st
 
 ## API
 
-Base path: `/api`
+Base path: `/api`  
+Interactive docs (when backend is running): [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `GET` | `/health` | — | Health + model status |
 | `POST` | `/auth/login` | — | JWT login |
-| `POST` | `/auth/register` | — | Create user (first → admin) |
+| `POST` | `/auth/register` | — | Create user (first user can become admin) |
 | `GET` | `/auth/me` | ✓ | Current user |
-| `POST` | `/analyze` | ✓ | Bio-age analysis |
+| `POST` | `/analyze` | ✓ | Bio-age analysis (multipart image + chronological age) |
 | `GET` | `/history` | ✓ | Past analyses |
-| `GET` | `/progression/{session_id}` | ✓ | Progression images |
+| `GET` | `/image/{session_id}` | ✓ | Stored session image |
+| `GET` | `/progression/{session_id}` | ✓ | Progression image metadata |
+| `GET` | `/progression/image/{session_id}/{years}` | ✓ | Progression frame |
 | `POST` | `/recognition/enroll` | ✓ | Enroll identity |
 | `POST` | `/recognition/verify` | ✓ | Verify identity |
 | `GET` | `/recognition/enrolled` | ✓ | List enrolled faces |
 
-Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+---
+
+## Configuration
+
+Copy `.env.example` → `.env` at the repo root.
+
+| Variable | Purpose |
+|---|---|
+| `BACKEND_URL` | Frontend/API base (default `http://127.0.0.1:8000`) |
+| `DATABASE_URL` | SQLite URL (default `sqlite:///./data/aegis.db`) |
+| `UPLOAD_DIR` | Portrait / progression storage (default `data/uploads`) |
+| `MAX_IMAGE_SIZE_MB` | Upload size cap |
+| `AEGIS_JWT_SECRET` | Override JWT signing secret for local auth |
+| `HF_API_TOKEN` / `BFL_API_KEY` / … | Optional cloud helpers for experimental progression paths |
+
+Core bio-age + ArcFace work **without** those optional API keys.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely fix |
+|---|---|
+| `ERR_CONNECTION_REFUSED` on `:5173` or `:8000` | Start services with `run_all.bat` (or both manual commands). |
+| Sign-in fails | Confirm backend is up; register/login against local SQLite users. |
+| Models missing / InsightFace errors | Run `.venv\Scripts\python download_model.py`. |
+| Empty archive / directory | Expected on a fresh DB; run analyze / enroll first. |
+| Frontend deps | `cd frontend && npm install` (or `pnpm` if you use the lockfile workflow). |
+
+---
+
+## Privacy notes
+
+- Default path keeps faces and embeddings on-device.
+- Do not commit `.env`, databases, or upload folders.
+- Change JWT secret and local passwords before any shared/networked deployment.
 
 ---
 
 ## License
 
 [MIT](LICENSE) © 2026 Aanya Pathak
+
+Repository: [github.com/pathakaanya12/VitalEdge](https://github.com/pathakaanya12/VitalEdge)

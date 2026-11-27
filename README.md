@@ -1,5 +1,5 @@
 ﻿<p align="center">
-  <img src="docs/icon.svg" alt="VitalEdge icon" width="96" height="96" />
+  <img src="docs/logo.png" alt="VitalEdge" width="360" />
 </p>
 
 <h1 align="center">VitalEdge</h1>
@@ -313,7 +313,8 @@ VitalEdge/
 │   ├── src/api/             # Auth + REST client
 │   └── public/samples/      # Optional demo assets
 ├── docs/
-│   ├── icon.svg             # Repo / brand mark
+│   ├── logo.png             # VitalEdge wordmark logo
+│   ├── icon.svg             # Brand mark
 │   └── screenshots/         # README gallery
 ├── models/                  # Optional local weights (gitignored)
 ├── data/                    # SQLite DB + uploads (gitignored)

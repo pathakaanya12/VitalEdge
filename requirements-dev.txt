@@ -1,0 +1,12 @@
+# Aegis AI — Dev / training machine (adds PyTorch + export tooling)
+# Use this ONLY on a GPU-capable dev machine for optional training and ONNX export.
+# The deployment (friend's) laptop uses requirements-cpu.txt and never needs torch.
+# Target: Python 3.11
+-r requirements-cpu.txt
+
+# PyTorch (CUDA). On a CPU-only dev box, install the +cpu build instead:
+#   pip install torch==2.3.0 torchvision==0.18.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.3.0
+torchvision==0.18.0
+timm==1.0.3
+onnx>=1.16.0

@@ -1,0 +1,57 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime (do not push — recreate with setup scripts)
+.venv/
+venv/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+models/
+data/
+
+# Python junk
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ML weight dumps
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Build / caches / OS
+.cache/
+.turbo/
+.pnpm-store/
+dist/
+build/
+*.local
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.zip
+
+# IDE / agent leftovers
+.idea/
+.vscode/
+.agent/
+.cursor/
+.streamlit/
+scratch/
+frontend/scratch/
+frontend/.figma/**
+!frontend/.figma/make/
+!frontend/.figma/make/site.json

@@ -1,0 +1,11 @@
+{
+  "title": "VitalEdge",
+  "description": "Face analytics and identity verification against your local VitalEdge backend.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

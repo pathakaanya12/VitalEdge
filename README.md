@@ -436,6 +436,6 @@ Core bio-age + ArcFace work **without** those optional API keys.
 
 ## License
 
-[MIT](LICENSE) © 2026 Aanya Pathak
+This project is licensed under the [MIT License](LICENSE).
 
-Repository: [github.com/pathakaanya12/VitalEdge](https://github.com/pathakaanya12/VitalEdge)
+Copyright (c) 2026 Aanya Pathak

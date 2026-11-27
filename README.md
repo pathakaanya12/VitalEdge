@@ -20,6 +20,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#studio-modules">Studio</a> ·
   <a href="#architecture">Architecture</a> ·
+  <a href="#nvidia-gpu--stable-diffusion">GPU / SD</a> ·
   <a href="#api">API</a> ·
   <a href="#configuration">Config</a> ·
   <a href="#license">License</a>
@@ -39,7 +40,7 @@ It is designed for demos, research prototypes, and on-device experimentation: Vi
 | **Facial biomarkers** | Wrinkles, texture, symmetry, proportions via MediaPipe + OpenCV |
 | **Age-invariant recognition** | ArcFace 512D embeddings with cosine match |
 | **Session archive** | SQLite history of analyses and enrollments |
-| **Optional progression** | Offline OpenCV morph (+ optional local SD / OpenVINO) |
+| **Optional progression** | OpenCV morph by default; optional **local Stable Diffusion** (best on NVIDIA CUDA GPU) or OpenVINO CPU SD |
 | **Auth** | Local JWT gate for studio tools |
 
 ### Why local-first
@@ -146,7 +147,7 @@ run_all.bat
 | **Enroll Profile** | Register name + age + portrait as a permanent 512D embedding in SQLite. |
 | **Enrolled Directory** | Browse enrolled identities stored on-device. |
 | **Session Archive** | List past bio-age analyses with timestamps and acceleration labels. |
-| **Age Progression** | After a calibrated session, preview landmark-guided aging at +5 / +10 / +20 / +30 years (OpenCV default). |
+| **Age Progression** | After a calibrated session, preview aging at +5 / +10 / +20 / +30 years. OpenCV is the offline default; pick **Local Stable Diffusion** for photoreal GPU synthesis (~6–12s on NVIDIA RTX). |
 
 Landing also includes an interactive **condensation wipe** hero — drag to clear fog over the brand visual.
 
@@ -273,9 +274,13 @@ flowchart TD
 flowchart LR
   S[Calibrated bio-age session] --> P[Progression engine]
   P --> OCV[Default: OpenCV morph<br/>+5 / +10 / +20 / +30]
-  P --> OPT[Optional: local SD / OpenVINO]
+  P --> LSD[Local Stable Diffusion<br/>NVIDIA CUDA GPU]
+  P --> OV[OpenVINO SD<br/>CPU offline]
+  P --> CLOUD[Optional cloud helpers<br/>HF / others]
   OCV --> OUT[Preview frames in studio]
-  OPT --> OUT
+  LSD --> OUT
+  OV --> OUT
+  CLOUD --> OUT
 ```
 
 ### Trust boundary
@@ -345,11 +350,32 @@ Use `setup_dev.bat` instead of `setup_cpu.bat` if you want the GPU/dev Python st
 | Biomarkers | [OpenCV](https://opencv.org/) (wrinkles, texture, symmetry, proportions) |
 | Biological age | [InsightFace](https://insightface.ai/) `buffalo_l` genderage |
 | Recognition | ArcFace 512D + cosine similarity |
-| Progression | OpenCV morph (+ optional local SD / OpenVINO) |
+| Progression | OpenCV morph · optional local Stable Diffusion · OpenVINO SD |
 | API | [FastAPI](https://fastapi.tiangolo.com/) + [ONNX Runtime](https://onnxruntime.ai/) |
 | UI | [Vite](https://vitejs.dev/) + React |
 | Data | SQLite (SQLAlchemy) |
 | Auth | Local JWT |
+| GPU (optional) | NVIDIA CUDA + PyTorch for local SD aging |
+
+### NVIDIA GPU & Stable Diffusion
+
+Core bio-age + ArcFace already run well on **CPU via ONNX Runtime**. Age-progression quality jumps when you enable **local Stable Diffusion** on an **NVIDIA CUDA GPU**.
+
+| Engine | Hardware | Notes |
+|---|---|---|
+| **OpenCV morph** | Any CPU | Always available; fast, offline, landmark-guided. Default. |
+| **Local Stable Diffusion** (`local_sd`) | **NVIDIA GPU + CUDA** | Photoreal img2img aging. Needs PyTorch CUDA + `diffusers`. Tuned for cards like **RTX 4060 8GB** and up; expect roughly **6–12 seconds** for a 4-stage (+5/+10/+20/+30) run on RTX. |
+| **OpenVINO SD** | CPU | Offline diffusion without a discrete GPU; slower than CUDA SD. |
+| **Cloud helpers** | Network | Optional HF / other APIs if keys are set in `.env`. |
+
+**Recommended GPU path**
+
+1. Install drivers + a CUDA-capable [PyTorch](https://pytorch.org/) build (see `setup_dev.bat` / `requirements-dev.txt`).
+2. Ensure `torch.cuda.is_available()` is true (backend logs `NVIDIA GPU Detected: …` on startup).
+3. In Studio → **Age Progression**, choose **Local Stable Diffusion**.
+4. If CUDA / SD deps are missing, VitalEdge **falls back to OpenCV** automatically.
+
+> Local SD **requires an NVIDIA GPU**. Without CUDA it will not load and the studio keeps using OpenCV so the rest of the app still works.
 
 ### Age acceleration thresholds
 
@@ -408,6 +434,7 @@ Core bio-age + ArcFace work **without** those optional API keys.
 | Sign-in fails | Confirm backend is up; register/login against local SQLite users. |
 | Models missing / InsightFace errors | Run `.venv\Scripts\python download_model.py`. |
 | Empty archive / directory | Expected on a fresh DB; run analyze / enroll first. |
+| Local SD unavailable / falls back to OpenCV | Need NVIDIA GPU + CUDA PyTorch + `diffusers`; use `setup_dev.bat` / CUDA torch wheel. |
 | Frontend deps | `cd frontend && npm install` (or `pnpm` if you use the lockfile workflow). |
 
 ---

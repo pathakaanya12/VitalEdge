@@ -14,20 +14,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
 </p>
 
-<details>
-<summary><strong>Contents</strong></summary>
-
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Quick start](#quick-start)
-- [Studio modules](#studio-modules)
-- [Architecture](#architecture)
-- [NVIDIA GPU and Stable Diffusion](#nvidia-gpu--stable-diffusion)
-- [API](#api)
-- [Configuration](#configuration)
-- [License](#license)
-
-</details>
+<p align="center">
+  <a href="#overview"><img src="https://img.shields.io/badge/Overview-111111?style=for-the-badge" alt="Overview" /></a>
+  <a href="#screenshots"><img src="https://img.shields.io/badge/Screenshots-212121?style=for-the-badge" alt="Screenshots" /></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick%20start-111111?style=for-the-badge" alt="Quick start" /></a>
+  <a href="#studio-modules"><img src="https://img.shields.io/badge/Studio-212121?style=for-the-badge" alt="Studio" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-111111?style=for-the-badge" alt="Architecture" /></a>
+  <a href="#nvidia-gpu--stable-diffusion"><img src="https://img.shields.io/badge/GPU%20%2F%20SD-212121?style=for-the-badge" alt="GPU / SD" /></a>
+  <a href="#api"><img src="https://img.shields.io/badge/API-111111?style=for-the-badge" alt="API" /></a>
+  <a href="#configuration"><img src="https://img.shields.io/badge/Config-212121?style=for-the-badge" alt="Config" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-2ea44f?style=for-the-badge" alt="License" /></a>
+</p>
 
 
 ## Overview

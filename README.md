@@ -96,6 +96,14 @@ It is designed for demos, research prototypes, and on-device experimentation: Vi
 | [Python 3.11](https://www.python.org/downloads/) | Backend + ML |
 | [Node.js](https://nodejs.org/) (LTS) | Frontend Vite app |
 | Windows | `*.bat` helpers included (Linux/macOS: same Python/Node commands) |
+| Git | To clone the repository |
+
+### Clone
+
+```bash
+git clone https://github.com/pathakaanya12/VitalEdge.git
+cd VitalEdge
+```
 
 ### One-shot setup (Windows)
 

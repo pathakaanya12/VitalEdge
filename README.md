@@ -96,13 +96,6 @@ run_all.bat
 | App | http://localhost:5173 |
 | API docs | http://127.0.0.1:8000/docs |
 
-**Default studio login** (seeded on backend start)
-
-```
-Username: admin
-Password: vitaledge
-```
-
 > Prefer two terminals? Start the API with uvicorn and the UI with `npm run dev` — see [Run (manual)](#run-manual).
 
 ---
@@ -154,7 +147,7 @@ flowchart TB
 |---|---|
 | **Frontend (`frontend/`)** | Marketing landing + studio UI (bio-age diagnostic, ArcFace enroll/verify, session archive, optional progression). Stores JWT in the browser and calls `/api/*`. |
 | **API (`backend/main.py`)** | FastAPI app: CORS for Vite, auth dependency on sensitive routes, multipart image upload handling. |
-| **Auth** | Local users in SQLite; password hashing; JWT issued on login. Seeded default: `admin` / `vitaledge`. |
+| **Auth** | Local users in SQLite; password hashing; JWT issued on login. |
 | **ML core (`backend/core/`)** | Face detect → landmarks → biomarkers → bio-age → acceleration; ArcFace enroll/verify; optional OpenCV (or local SD / OpenVINO) progression. |
 | **Persistence** | SQLite for users, analysis sessions, enrolled embeddings; portrait bytes / progression frames under `data/uploads/`. |
 

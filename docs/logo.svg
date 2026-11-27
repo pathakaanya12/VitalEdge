@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" fill="none" role="img" aria-label="VitalEdge">
+  <!-- mark -->
+  <g transform="translate(8, 16)">
+    <rect x="0" y="0" width="20" height="20" rx="4" fill="#d55948"/>
+    <rect x="24" y="0" width="20" height="20" rx="4" fill="#d55948" opacity="0.6"/>
+    <rect x="48" y="0" width="20" height="20" rx="4" fill="#d55948"/>
+    <rect x="0" y="24" width="20" height="20" rx="4" fill="#d55948" opacity="0.45"/>
+    <rect x="48" y="24" width="20" height="20" rx="4" fill="#081822" opacity="0.7"/>
+    <rect x="0" y="48" width="20" height="20" rx="4" fill="#d55948"/>
+    <rect x="24" y="48" width="20" height="20" rx="4" fill="#081822" opacity="0.8"/>
+    <rect x="48" y="48" width="20" height="20" rx="4" fill="#081822"/>
+  </g>
+  <!-- wordmark -->
+  <text
+    x="100"
+    y="62"
+    fill="#111111"
+    font-family="Segoe UI, Helvetica Neue, Arial, sans-serif"
+    font-size="44"
+    font-weight="700"
+    letter-spacing="-0.5"
+  >VitalEdge</text>
+</svg>

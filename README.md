@@ -1,8 +1,7 @@
 ﻿<p align="center">
-  <img src="docs/icon.svg" alt="VitalEdge" width="88" height="88" />
+  <img src="docs/icon.svg" alt="VitalEdge mark" width="56" height="56" align="absmiddle" />
+  &nbsp;&nbsp;<strong style="font-size: 2.4em; vertical-align: middle;">VitalEdge</strong>
 </p>
-
-<h1 align="center">VitalEdge</h1>
 
 <p align="center">
   <strong>Local face analytics &amp; age-invariant identity verification</strong><br />

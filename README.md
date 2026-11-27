@@ -14,17 +14,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" /></a>
 </p>
 
-<p align="center">
-  <a href="#overview">Overview</a>,
-  <a href="#screenshots">Screenshots</a>,
-  <a href="#quick-start">Quick start</a>,
-  <a href="#studio-modules">Studio</a>,
-  <a href="#architecture">Architecture</a>,
-  <a href="#nvidia-gpu--stable-diffusion">GPU / SD</a>,
-  <a href="#api">API</a>,
-  <a href="#configuration">Config</a>,
-  <a href="#license">License</a>
-</p>
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Overview](#overview)
+- [Screenshots](#screenshots)
+- [Quick start](#quick-start)
+- [Studio modules](#studio-modules)
+- [Architecture](#architecture)
+- [NVIDIA GPU and Stable Diffusion](#nvidia-gpu--stable-diffusion)
+- [API](#api)
+- [Configuration](#configuration)
+- [License](#license)
+
+</details>
 
 
 ## Overview
